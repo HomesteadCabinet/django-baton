@@ -96,7 +96,7 @@ class TestBatonIndexMobile(TestCase):
 
         modules = self.driver.find_elements_by_css_selector(
             "#content-main .module")
-        self.assertEqual(len(modules), 3)
+        self.assertEqual(len(modules), 2)
 
     def test_footer(self):
         # Wait until baton is ready
@@ -112,4 +112,4 @@ class TestBatonIndexMobile(TestCase):
         # copyright
         self.assertEqual(links[1].get_attribute('innerText').strip(), 'copyright © 2020 Otto srl')
         # powered by
-        self.assertEqual(links[2].get_attribute('innerText').strip(), 'Baton Test App\nDeveloped by Otto srl')
+        self.assertEqual(links[2].get_attribute('innerText').strip(), 'Baton Test App · Developed by Otto srl')

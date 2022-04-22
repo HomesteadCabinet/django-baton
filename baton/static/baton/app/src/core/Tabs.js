@@ -1,4 +1,5 @@
 import $ from 'jquery'
+import bootstrap from 'bootstrap/dist/js/bootstrap.bundle'
 
 let Tabs = {
   /**
@@ -41,11 +42,10 @@ let Tabs = {
       .css('order', this.mainOrder)
       .append($('<a />', {
         'class': 'nav-link' + (this.mainOrder === 0 ? ' active' : ''),
-        'data-toggle': 'tab',
-        href: '#main-tab'
-      }).text(this.main.children('h2').hide().text()).on('click', function () {
-        location.hash = $(this).attr('href')
-      }))
+        'data-bs-toggle': 'tab',
+        'data-bs-target': '#main-tab'
+        // href: '#main-tab'
+      }).text(this.main.children('h2').hide().text()))
       .appendTo(this.nav)
 
     this.tabsEl.forEach((el) => {
@@ -68,15 +68,14 @@ let Tabs = {
         domEl = this.createFieldsetEl(el, true)
       }
       this.domTabsEl.push(domEl)
-      $('<li />', { 'class': 'nav-item' })
+      $('<li />', { 'class': 'nav-item ' })
         .css('order', currentOrder)
         .append($('<a />', {
-          'class': 'nav-link' + (currentOrder === 0 ? ' active' : ''),
-          'data-toggle': 'tab',
-          href: '#' + el
-        }).text(domEl.find('h2:first-child').first().hide().text()).on('click', function () {
-          location.hash = $(this).attr('href')
-        }))
+          'class': 'nav-link ' + (currentOrder === 0 ? ' active' : ''),
+          'data-bs-toggle': 'tab',
+          'data-bs-target': '#' + el
+          // href: '#' + el
+        }).text(domEl.find('h2:first-child').first().hide().text()))
         .appendTo(this.nav)
       currentOrder += 1
       if (currentOrder === this.mainOrder) {
@@ -86,13 +85,14 @@ let Tabs = {
 
     this.main.before(this.nav)
 
-    // do not preserve hash if pressing save and add another
-    $('input[name="_addanother"]').on('click', function () {
-      location.hash = ''
-    })
-
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-      $('[title]:not(iframe)').tooltip()
+    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+      // add hash to stay in same tab when save and continue
+      const hash = $(e.target).attr('data-bs-target')
+      window.location.replace(hash) // adding with replace won't add an history entry
+      let tooltipTriggerList = [].slice.call($('[title]:not(iframe)'))
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+      })
     })
   },
   createInlineEl: function (el, setDataTab = false) {
@@ -118,7 +118,7 @@ let Tabs = {
     let self = this
     this.tabContent = $('<div />', { 'class': 'tab-content' })
     this.tabMain = $('<div />', {
-      'class': 'tab-pane' + (this.mainOrder === 0 ? ' active' : ''),
+      'class': 'tab-pane fade' + (this.mainOrder === 0 ? ' active show' : ''),
       'id': 'main-tab'
     }).appendTo(this.tabContent)
     this.main.parent().children(':not(.nav-tabs):not(.submit-row):not(.errornote):not(.tab-fs-none)')
@@ -131,7 +131,7 @@ let Tabs = {
 
     this.domTabsEl.forEach((el, index) => {
       let tabPane = $('<div />', {
-        'class': 'tab-pane' + (currentOrder === 0 ? ' active' : ''),
+        'class': 'tab-pane' + (currentOrder === 0 ? ' active show' : ''),
         'id': self.tabsEl[index]
       }).appendTo(this.tabContent)
       el.appendTo(tabPane)
@@ -146,14 +146,16 @@ let Tabs = {
     for (let i = 0, len = els.length; i < len; i++) {
       let el = els[i]
       if (el.find('.form-row.errors, .errorlist').length) {
-        this.nav.find('a[href="#' + el.attr('data-baton-tab') + '"]').trigger('click')
+        const tab = new bootstrap.Tab(this.nav.find('a[data-bs-target="#' + el.attr('data-baton-tab') + '"]')[0])
+        tab.show()
         break
       }
     }
   },
   checkHash: function () {
-    if (location.hash) {
-      this.nav.find('a[href="' + location.hash + '"]').trigger('click')
+    if (location.hash && this.nav.find('a[data-bs-target="' + location.hash + '"]').length) {
+      const tab = new bootstrap.Tab(this.nav.find('a[data-bs-target="' + location.hash + '"]')[0])
+      tab.show()
     }
   }
 }

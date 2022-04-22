@@ -16,6 +16,7 @@
   padding-left: 0 !important;
   padding-right: 0 !important;
   padding-top: 0 !important;
+  position: relative;
 
   @include media-breakpoint-down(md) {
     flex: 0 0 100% !important;
@@ -26,12 +27,21 @@
     @extend .mb-0;
     @extend .p-3;
     background: $dashboard-title-bg;
-    border-bottom: 1px solid $dashboard-title-border-color;
     font-size: 1.6rem;
+    font-weight: 700;
+
+    + h2,
+    + .messagelist + h2 {
+      @extend .mb-0;
+      @extend .px-3;
+      background: $dashboard-title-bg;
+      font-size: 1.2rem;
+      padding-bottom: 1rem;
+    }
   }
 
   .object-tools {
-    @extend .pl-0;
+    @extend .ps-0;
     @extend .m-2;
     float: right;
     list-style-type: none;
@@ -58,44 +68,44 @@
   .success {
     @extend .alert;
     @extend .alert-success;
-    @extend .pl-3;
+    @extend .ps-3;
 
     &::before {
       @extend %font-awesome;
-      content: '\f00c';
+      content: "\f00c";
     }
   }
 
   .info {
     @extend .alert;
     @extend .alert-info;
-    @extend .pl-3;
+    @extend .ps-3;
 
     &::before {
       @extend %font-awesome;
-      content: '\f05a';
+      content: "\f05a";
     }
   }
 
   .warning {
     @extend .alert;
     @extend .alert-warning;
-    @extend .pl-3;
+    @extend .ps-3;
 
     &::before {
       @extend %font-awesome;
-      content: '\f12a';
+      content: "\f12a";
     }
   }
 
   .error {
     @extend .alert;
     @extend .alert-danger;
-    @extend .pl-3;
+    @extend .ps-3;
 
     &::before {
       @extend %font-awesome;
-      content: '\f071';
+      content: "\f071";
     }
   }
 }
@@ -115,7 +125,7 @@
   height: 24px;
   justify-content: center;
   position: relative;
-  top: 2px;
+  top: -4px;
   width: 24px;
 
   &:focus {

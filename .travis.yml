@@ -13,6 +13,9 @@ install:
   - pip install python-dotenv
   - pip install django-filer
   - pip install django-tinymce
+  - pip install django-admin-rangefilter
+  - pip install django-admin-autocomplete-filter==0.6.1
+  - pip install django-import-export
   - pip install docutils
   - django-admin.py --version
   - pip install selenium
@@ -22,7 +25,7 @@ before_script:
 env:
   global:
     - DJANGO_VERSION='Django>=2.2,<3.0'
-    - DJANGO_VERSION='Django>=3.0,<3.1'
+    - DJANGO_VERSION='Django>=3.0,<3.3'
 script:
   - cd testapp/app && python manage.py test
 branches:

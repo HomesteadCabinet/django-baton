@@ -20,10 +20,17 @@ This is an example of configuration::
         'ENABLE_IMAGES_PREVIEW': True,
         'CHANGELIST_FILTERS_IN_MODAL': True,
         'CHANGELIST_FILTERS_ALWAYS_OPEN': False,
+        'CHANGELIST_FILTERS_FORM': True,
         'COLLAPSABLE_USER_AREA': False,
         'MENU_ALWAYS_COLLAPSED': False,
         'MENU_TITLE': 'Menu',
+        'MESSAGES_TOASTS': False,
         'GRAVATAR_DEFAULT_IMG': 'retro',
+        'LOGIN_SPLASH': '/static/core/img/login-splash.png',
+        'SEARCH_FIELD': {
+            'label': 'Search contents...',
+            'url': '/search/',
+        },
         'MENU': (
             { 'type': 'title', 'label': 'main', 'apps': ('auth', ) },
             {
@@ -125,12 +132,16 @@ Show an overlay with a spinner when a ``multipart/form-data`` form is submitted
 Enable images preview
 -----------------------
 
+.. image:: images/images-preview.png
+
 Displays a preview above all input file fields which contain images. You can control how the preview is displayed overriding the class ``.baton-image-preview``. By default previews are 100px height and with a box shadow on over event
 
 **Default**: True
 
 Changelist filters in modal
 -----------------------
+
+.. image:: images/filters.png
 
 If set to ``True`` the changelist filters are opened in a centered modal above the document, useful when you set many filters. By default, its value is ``False`` and the changelist filters appears from the right side of the changelist table.
 
@@ -139,12 +150,23 @@ If set to ``True`` the changelist filters are opened in a centered modal above t
 Changelist filters always open
 -----------------------
 
-if set to ``True`` the changelist filters are opened by default. By default, its value is ``False`` and the changelist filters can be expanded clicking a toggler button. This option is considered only if ``CHANGELIST_FILTERS_IN_MODAL`` is ``False``
+If set to ``True`` the changelist filters are opened by default. By default, its value is ``False`` and the changelist filters can be expanded clicking a toggler button. This option is considered only if ``CHANGELIST_FILTERS_IN_MODAL`` is ``False``
+
+**Default**: False
+
+Changelist filters form
+-----------------------
+
+.. image:: images/filters-form.png
+
+If set to ``True`` the changelist filters are treated as in a form, you can set many of them at once and then press a filter button in order to actually perform the filtering. With such option all standard filters are displayed as dropdowns.
 
 **Default**: False
 
 Collapsable user area
 -----------------------
+
+.. image:: images/collapsable-user-area.png
 
 If set to ``True`` the sidebar user area is collapsed and can be expanded to show links.
 
@@ -162,12 +184,28 @@ Menu title
 
 The menu title shown in the sidebar. If an empty string, the menu title is hidden and takes no space on larger screens, the default menu voice will still be visible in the mobile menu.
 
+Messages toasts
+-----------------------
+
+You can decide to show all or specific level admin messages in toasts. Set it to ``True`` to show all message in toasts. set it to ``['warning', 'error']`` to show only warning and error messages in toasts.
+
+**Default**: False
+
 Gravatar default image
 -----------------------
 
-The default gravatar image displayed if the user email is not associated to any gravatar image. Possible values: 404, mp, identicon, monsterid, wavatar, retro, robohash, blank (see `gravatar docs <[http://en.gravatar.com/site/implement/images/>`).
+The default gravatar image displayed if the user email is not associated to any gravatar image. Possible values: 404, mp, identicon, monsterid, wavatar, retro, robohash, blank (see `gravatar docs [http://en.gravatar.com/site/implement/images/]`).
 
 **Default**: 'retro'
+
+Login splash image
+-----------------------
+
+.. image:: images/login-splash.png
+
+An image used as body background in the login page. The image is centered and covers the whole viewport.
+
+**Default**: None
 
 Menu
 ----
@@ -276,11 +314,64 @@ Free voices also accept a _re_ property, which specifies a regular expression us
         're': '^/admin/news/category/(\d*)?'
     }
 
+Search Field
+----
+
+.. image:: images/search-field.png
+
+With this functionality, you can configure a sidebar input search field with autocomplete functionality that can let you surf easily and quickly to any page you desire. ::
+
+    'SEARCH_FIELD': {
+        'label': 'Label shown as placeholder',
+        'url': '/api/path/',
+    },
+
+The autocomplete field will call a custom api at every keyup event. Such api receives the ``text`` param in the querystring and  should return a json response including the search results in the form: ::
+
+    {
+        length: 2,
+        data: [
+            { label: 'My result #1', icon: 'fa fa-edit', url: '/admin/myapp/mymodel/1/change' },
+            // ...
+        ]
+    }
+
+You should provide the results length and the data as an array of objects which must contain the ``label`` and ``url`` keys. The ``icon`` key is optional and is treated as css class given to an ``i`` element.
+
+Let's see an example: ::
+
+    @staff_member_required
+    def admin_search(request):
+        text = request.GET.get('text', None)
+        res = []
+        news = News.objects.all()
+        if text:
+            news = news.filter(title__icontains=text)
+        for n in news:
+            res.append({
+                'label': str(n) + ' edit',
+                'url': '/admin/news/news/%d/change' % n.id,
+                'icon': 'fa fa-edit',
+            })
+        if text.lower() in 'Lucio Dalla Wikipedia'.lower():
+            res.append({
+                'label': 'Lucio Dalla Wikipedia',
+                'url': 'https://www.google.com',
+                'icon': 'fab fa-wikipedia-w'
+            })
+        return JsonResponse({
+            'length': len(res),
+            'data': res
+        })
+
+You can move between the results using the keyboard up and down arrows, and you can browse to the voice url pressing Enter.
 
 Analytics
 ---------
 
-.. image:: images/analytics.jpg
+.. note:: In order to use the Google Analytics index, install baton along the optional dependencies with ``pip install django-baton[analytics]``
+
+.. image:: images/analytics.png
 
 Baton provides an index view which displays google analytics statistics charts for the last 15 days, 1 month, 3 month and 1 year.
 

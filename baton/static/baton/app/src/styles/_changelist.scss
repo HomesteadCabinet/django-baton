@@ -12,6 +12,10 @@
     }
   }
 
+  .select2-container {
+    z-index: 1070;
+  }
+
   #changelist {
     border: 1px solid $changelist-border-color;
     clear: both;
@@ -99,26 +103,30 @@
   }
 
   #changelist-search {
-
     label,
     input {
       display: inline-block !important;
     }
 
     label {
-      @extend .pr-2;
+      @extend .pe-2;
+      position: relative;
+      top: -2px;
       text-align: right;
     }
 
     input[type=text] {
       @extend .form-control;
+      @extend .form-control-sm;
       max-width: 160px;
     }
 
     input[type=submit] {
       @extend .btn;
-      @extend .ml-2;
+      @extend .btn-sm;
+      @extend .ms-2;
       background: $toolbar-btn-bg;
+      margin-top: -3px;
       max-width: 100px;
 
       &:hover {
@@ -136,8 +144,9 @@
   }
 
   .changelist-filter-toggler {
+    @extend .btn;
+    @extend .btn-info;
     align-items: center;
-    color: $filter-toggler-color !important;
     cursor: pointer;
     display: inline;
     float: right;
@@ -146,7 +155,8 @@
     min-height: 39px;
 
     &.active {
-      background: $primary;
+      background: $accent;
+      border-color: $accent !important;
     }
 
     &.with-actions {
@@ -173,13 +183,14 @@
   #changelist-filter {
     @include make-col(12);
     background: $filters-bg;
+    max-width: 100%;
     order: 3;
-    transition: all .2s linear;
 
     @include media-breakpoint-up(lg) {
       @include make-col(0);
       max-height: 200px;
-      overflow: hidden;
+      max-width: 99%;
+      display: none;
     }
 
     h2 {
@@ -216,11 +227,28 @@
     ul {
       list-style-type: none;
       padding-left: 15px;
+      padding-right: 15px;
 
       .selected {
         border-left: 5px solid $filter-selected-border-color;
         margin-left: -15px;
         padding-left: 10px;
+      }
+
+      .select2-container {
+        outline: 0 !important;
+        min-width: auto !important;
+        width: 100% !important;
+      }
+
+      .select2-selection {
+        max-width: 100% !important;
+        width: 226px !important;
+      }
+      .select2-container--focus,
+      .select2-selection--single:focus {
+        border-radius: 2px;
+        box-shadow: 0 0 0 0.25rem rgba(127, 27, 39, .25) !important;
       }
     }
   }
@@ -238,6 +266,7 @@
       @include media-breakpoint-up(lg) {
         @include make-col(2);
         max-height: 100%;
+        display: block;
       }
     }
 
@@ -251,56 +280,81 @@
   #changelist-filter-modal {
     @extend .modal-body;
     @extend #changelist-filter;
+    display: block;
     max-width: 100% !important;
     max-height: 100% !important;
     order: 0 !important;
     padding: .5rem 0 !important;
+    width: auto !important;
 
     select {
       margin-left: 0 !important;
       width: auto !important;
     }
+
+    > div,
+    > p {
+      display: block;
+    }
+
+    ul {
+      li {
+        .select2-container {
+          width: 100% !important;
+        }
+        .select2-selection {
+          border: 1px solid #ced4da;
+          outline: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        .select2-container--focus,
+        .select2-selection--single:focus {
+          border-radius: 2px;
+        }
+      }
+    }
   }
 
   #changelist-form {
-    @extend .p-3;
     @include make-col(12);
     background: $changelist-bg;
     order: 2;
+    padding: 1rem !important;
     position: relative; // filter icon
-    transition: all .2s linear;
 
     @include media-breakpoint-up(lg) {
       @include make-col(12);
     }
 
     .actions {
+      @extend .mb-4;
+
       label {
-        @extend .pr-2;
-        @include make-col(8);
+        @extend .pe-2;
       }
 
       button {
         @extend .btn;
         @extend .btn-sm;
         @extend .btn-light;
-        @extend .ml-2;
-        @extend .mr-2;
+        @extend .ms-2;
+        @extend .me-2;
       }
 
-      .all,
-      .question,
+      .all.hidden,
+      .question.hidden,
       .clear {
         display: none;
       }
     }
 
     select {
-      @extend .custom-select;
-      @extend .custom-select-sm;
+      @extend .form-select;
+      @extend .form-select-sm;
       -moz-appearance: none;
       text-indent: .01px;
-      text-overflow: '';
+      text-overflow: clip;
     }
   }
 
@@ -308,13 +362,14 @@
     @extend .mt-2;
     @extend .table-responsive;
     background: $changelist-bg;
+    clear: both;
 
     table {
       @extend .table;
-      @extend .table-bordered;
+      // @extend .table-bordered; // removed with bootstrap 5.1
 
       thead > tr {
-        background: $rl-head-bg;
+        // background: $rl-head-bg; // removed with bootstrap 5.1
         color: $rl-head-color;
       }
 
@@ -323,8 +378,8 @@
         color: $rl-tr-odd-color;
       }
 
-      tbody tr.selected {
-        background: $rl-tr-selected-bg;
+      tbody tr.selected, tbody tr.selected td, tbody tr.selected th {
+        background: $rl-tr-selected-bg !important;
         color: $rl-tr-selected-color;
       }
 
@@ -394,5 +449,36 @@
 
   .baton-cl-include-below {
     order: 2;
+  }
+
+  .admindatefilter {
+    border-bottom: 0 !important;
+    margin-right: 15px;
+    padding-bottom: 0;
+    position: relative;
+
+    form > p {
+      display: flex;
+      flex-direction: row;
+    }
+
+    .datetimeshortcuts {
+      right: 2rem;
+    }
+
+    input[type='text'] {
+      @extend .form-control;
+      @extend .form-control-sm;
+      flex-grow: 1;
+    }
+
+    input[type='submit'],
+    input[type='reset'] {
+      @extend .btn-sm;
+    }
+
+    input[type='reset'] {
+      @extend .btn-secondary;
+    }
   }
 }

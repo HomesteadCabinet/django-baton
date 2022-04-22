@@ -2,8 +2,18 @@ import json
 
 from django.contrib import admin
 from django.utils.safestring import mark_safe
+from django.contrib.contenttypes.admin import GenericStackedInline
 from baton.admin import InputFilter, RelatedDropdownFilter
-from .models import News, Category, Attachment, Video
+from rangefilter.filter import DateRangeFilter
+from admin_auto_filters.filters import AutocompleteFilter
+from .models import News, Category, Attachment, Video, Activity
+from import_export import resources
+from import_export.admin import ImportExportModelAdmin
+
+
+class NewsResources(resources.ModelResource):
+    class Meta:
+        model = News
 
 
 class TitleFilter(InputFilter):
@@ -17,10 +27,14 @@ class TitleFilter(InputFilter):
                 title__icontains=search_term
             )
 
+class CategoryFilter(AutocompleteFilter):
+    title = 'category' # display title
+    field_name = 'category' # name of the foreign key field
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', )
+    search_fields = ('name', )
 
 
 class AttachmentsInline(admin.TabularInline):
@@ -34,8 +48,14 @@ class VideosInline(admin.StackedInline):
     classes = ('collapse-entry', 'expand-first', )
 
 
+class ActivitiesInline(GenericStackedInline):
+    model = Activity
+    extra = 1
+
+
 @admin.register(News)
-class NewsAdmin(admin.ModelAdmin):
+class NewsAdmin(ImportExportModelAdmin):
+    list_per_page = 2
     list_display = (
         'title',
         'date',
@@ -44,17 +64,18 @@ class NewsAdmin(admin.ModelAdmin):
     )
     list_filter = (
         TitleFilter,
-        ('category', RelatedDropdownFilter, ),
-        'date',
+        CategoryFilter,
+        ('date', DateRangeFilter),
         'published',
     )
-    inlines = [AttachmentsInline, VideosInline]
+    autocomplete_fields = ('category', )
+    inlines = [AttachmentsInline, VideosInline, ActivitiesInline, ]
     date_hierarchy = 'date'
 
     fieldsets = (
         ('Dates', {
             'fields': ('date', 'datetime', ),
-            'classes': ('order-1', 'baton-tabs-init', 'baton-tab-fs-content', 'baton-tab-fs-flags', 'baton-tab-group-fs-attachments--inline-attachments', 'baton-tab-group-fs-videos--inline-videos'),
+            'classes': ('order-1', 'baton-tabs-init', 'baton-tab-fs-content', 'baton-tab-fs-flags', 'baton-tab-group-fs-attachments--inline-attachments', 'baton-tab-group-fs-videos--inline-videos', 'baton-tab-inline-news-activity-content_type-object_id'),
             'description': 'This is a description text'
 
         }),
@@ -97,13 +118,17 @@ class NewsAdmin(admin.ModelAdmin):
         ('news/admin_cl_top_include.html', 'top', ),
     ]
 
+    baton_cl_filters_includes = [
+        ('news/admin_cl_filters_top_include.html', 'top', ),
+    ]
+
     def get_category(self, instance):
         return mark_safe('<span class="span-category-id-%d">%s</span>' % (instance.id, str(instance.category)))
     get_category.short_description = 'category'
 
-    def baton_cl_rows_attributes(self, request, **kwargs):
+    def baton_cl_rows_attributes(self, request, cl):
         data = {}
-        for news in News.objects.filter(category__id=2):
+        for news in cl.queryset.filter(category__id=2):
             data[news.id] = {
                 'class': 'table-info',
                 # 'selector': '#result_list tr input[name=_selected_action][value=%d]' % news.id,

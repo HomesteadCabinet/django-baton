@@ -1,7 +1,8 @@
-from google.auth.transport.requests import Request
+import json
+from django.urls import reverse
 from django import template
+from django.utils.html import escapejs
 from django.core.exceptions import ImproperlyConfigured
-from google.oauth2 import service_account
 
 from ..config import get_config
 
@@ -9,12 +10,42 @@ register = template.Library()
 
 
 @register.simple_tag
-def baton_config(key):
+def baton_config():
+    conf = {
+        "api": {
+            "app_list": reverse('baton-app-list-json'),
+            "gravatar": reverse('baton-gravatar-json'),
+        },
+        "confirmUnsavedChanges": get_config('CONFIRM_UNSAVED_CHANGES'),
+        "showMultipartUploading": get_config('SHOW_MULTIPART_UPLOADING'),
+        "enableImagesPreview": get_config('ENABLE_IMAGES_PREVIEW'),
+        "changelistFiltersInModal": get_config('CHANGELIST_FILTERS_IN_MODAL'),
+        "changelistFiltersAlwaysOpen": get_config('CHANGELIST_FILTERS_ALWAYS_OPEN'),
+        "changelistFiltersForm": get_config('CHANGELIST_FILTERS_FORM'),
+        "collapsableUserArea": get_config('COLLAPSABLE_USER_AREA'),
+        "menuAlwaysCollapsed": get_config('MENU_ALWAYS_COLLAPSED'),
+        "menuTitle": escapejs(get_config('MENU_TITLE')),
+        "messagesToasts": get_config('MESSAGES_TOASTS'),
+        "gravatarDefaultImg": get_config('GRAVATAR_DEFAULT_IMG'),
+        "loginSplash": get_config('LOGIN_SPLASH'),
+        "searchField": get_config('SEARCH_FIELD'),
+    }
+
+    return conf
+
+
+@register.simple_tag
+def baton_config_value(key):
     return get_config(key)
 
 
 @register.inclusion_tag('baton/analytics.html', takes_context=True)
 def analytics(context, next=None):
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2 import service_account
+    except ModuleNotFoundError as e:
+        raise ModuleNotFoundError('django-baton: missing Google Analytics optional dependencies') from e
 
     analytics_settings = get_config('ANALYTICS')
 

@@ -28,7 +28,9 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 INSTALLED_APPS = [
+    'app',
     'baton',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -38,7 +40,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.admindocs',
     'easy_thumbnails',
-    'filer',
+    'admin_auto_filters',
+    'rangefilter',
+    'import_export',
     'tinymce',
     'mptt',
     'news',
@@ -119,9 +123,16 @@ BATON = {
     'ENABLE_IMAGES_PREVIEW': True,
     'CHANGELIST_FILTERS_IN_MODAL': True,
     'CHANGELIST_FILTERS_ALWAYS_OPEN': False,
+    'CHANGELIST_FILTERS_FORM': True,
     'COLLAPSABLE_USER_AREA': False,
     'MENU_ALWAYS_COLLAPSED': False,
+    'MESSAGES_TOASTS': ['error'],
     'GRAVATAR_DEFAULT_IMG': 'robohash',
+    'LOGIN_SPLASH': '/static/app/bg.jpg',
+    'SEARCH_FIELD': {
+        'label': 'Search news',
+        'url': '/admin/search/',
+    },
     'MENU': (
         {
             'type': 'title',
@@ -143,17 +154,6 @@ BATON = {
                     'label': 'Groups'
                 },
             )
-        },
-        {
-            'type': 'title',
-            'label': 'Resources',
-            'apps': ('filer', ),
-        },
-        {
-            'type': 'app',
-            'name': 'filer',
-            'label': 'File explorer',
-            'icon': 'fa fa-file'
         },
         {
             'type': 'title',

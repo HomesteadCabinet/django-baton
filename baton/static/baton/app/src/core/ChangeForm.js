@@ -44,7 +44,7 @@ let ChangeForm = {
     // form serialize does not detect filter_horizontal controllers because
     // in that case options are not selected, just added to the list of options,
     // and jquery form serialize only serializes values which are set!
-    let data = this.form.serialize()
+    let data = jQuery(":not([data-baton-excluded])",  this.form).serialize()
     $('select.filtered[multiple][id$=_to]').each(function (k, select) {
       let optionsValues = []
       $(select).children('option').each(function (kk, option) {
@@ -110,7 +110,7 @@ let ChangeForm = {
       let cur = $(p).find('a')
       if (cur.length) {
         let url = cur.attr('href')
-        let ext = url.split('.').pop()
+        let ext = url.split('?')[0].split('.').pop()
         if (['jpg', 'jpeg', 'png', 'bmp', 'svg', 'gif', 'tif', 'webp'].indexOf(ext) !== -1) {
           let spinner = $('<i />', {'class': 'fa fa-spinner fa-spin fa-2x fa-fw'}).css('color', '#aaa')
           let preview = $('<div />', {'class': 'py-2'}).append(spinner)
@@ -158,7 +158,7 @@ let ChangeForm = {
   changeFieldsetCollapseStyle: function () {
     $(window).on('load', function () {
       $('fieldset.collapse > h2').each(function (index, title) {
-        let text = $(title).text()
+        let text = $(title).text().replace(/\(.*\)/, '')
         setTimeout(function () {
           $(title).html(text).on('click', function () {
             $(this).parent('.collapse').toggleClass('collapsed')
