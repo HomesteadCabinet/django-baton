@@ -1,11 +1,11 @@
-from django.conf.urls import url
+from django.urls import re_path
 
 from .views import GetAppListJsonView, GetGravatartUrlJsonView
 
 
 urlpatterns = [
-    url(r'^app-list-json/$', GetAppListJsonView.as_view(),
+    re_path(r'^app-list-json/$', GetAppListJsonView.as_view(),
         name='baton-app-list-json'),
-    url(r'^gravatar/$', GetGravatartUrlJsonView.as_view(),
+    re_path(r'^gravatar/$', GetGravatartUrlJsonView.as_view(),
         name='baton-gravatar-json'),
 ]
